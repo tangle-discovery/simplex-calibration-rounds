@@ -1,0 +1,269 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={}, pdftitle={A Matching Round Lower Bound for High-Dimensional Simplex Calibration}}
+\newcommand{\paperauthor}{}
+\title{A Matching Round Lower Bound for\\ High-Dimensional Simplex Calibration}
+\author{\paperauthor}
+\date{}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cal}{\mathrm{Cal}}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\newcommand{\ind}{\mathbf{1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+% Plain-text alternatives for formulas with stacked or extensible glyphs.
+\newcommand{\copymath}[2]{%
+  \pdfliteral direct{/Span << /ActualText (\pdfescapestring{\detokenize{#1}}) >> BDC}%
+  #2\pdfliteral direct{EMC}}
+\raggedbottom
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How many observations suffice to calibrate a sequence of probability forecasts over \(d\) classes? For \(0<\eps\le 1/8\) and \(d\ge\eps^{-7/3}\), we give an oblivious law on class labels under which every forecaster has expected total \(\ell_1\) calibration error at least \(2\eps T\) at each integer horizon \(1\le T\le d^{1/(56\eps)}\). Together with the harmonic upper bound of Fishelson and Mohri, this gives \(\log T^*(d,\eps)=\Theta((\log d)/\eps)\) for the distributional calibration horizon in this range. The construction visits the leaves of a randomly colored tree. At each round a set of as-yet unseen colored coordinates carries mass in every path from the current leaf onward. Of two times drawn independently from the same forecast bin, the second is at least the first with probability at least one half. This turns coverage of future outcomes into a calibration lower bound even when the forecaster chooses the bins adaptively. The sharp dependence below the dimension threshold remains open.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a forecaster reports a distribution \(p\) over \(d\) possible labels. A decision maker who acts whenever \(p\) is reported cares about the label frequencies on precisely those rounds. Calibration compares these frequencies with \(p\), then averages the discrepancies over all forecasts in proportion to how often they were used. The round complexity tells us when a forecaster can guarantee this agreement against an arbitrary sequence of labels. How does that horizon grow with the number of labels and the desired accuracy?
+
+Foster and Vohra established the possibility of randomized calibration on arbitrary binary sequences~\cite{fv}. Discretizing a simplex gives a sufficient horizon of \((1/\eps)^{O(d)}\)~\cite[Table~1]{fm}. Peng obtained a polynomial horizon in \(d\) for fixed accuracy, and Fishelson, Golowich, Mohri and Schneider obtained a comparable rate via swap regret~\cite{peng,fgms}. Both give \(d^{\widetilde O(1/\eps^2)}\) rounds. Fishelson and Mohri then proved that a single anytime algorithm, using harmonic weights twice on the past observations, suffices in \(d^{C/\eps}\) rounds for an absolute \(C\)~\cite[Theorem~1.2 and Lemma~3.3]{fm}. We show that the order of this exponent is necessary when \(d\ge\eps^{-7/3}\) and \(0<\eps\le1/8\).
+
+The difficulty with a lower bound is that errors in the same forecast bin can cancel. A wrong forecast today might agree with the average of all the outcomes eventually assigned to its bin. At time \(t\) we identify a set of coordinates on which any forecast based on the past puts little mass in expectation. Every simplex outcome from \(t\) onward puts at least \(1/R\) on that set, where \(R\) is the depth of a tree. Testing the bin average on this set therefore counts every later use of the bin, including its use at \(t\). Summing these tests charges at least half of the total weight of pairs within each bin. The argument uses the information available when a forecast is made, even though the error is scored in hindsight. Averaging over the draws of vertex outcomes transfers the bound to class labels.
+
+\section{Protocol and result}\label{sec:protocol}
+
+Write \([d]=\{1,\ldots,d\}\), \(\Delta_d=\{p\in[0,1]^d:\sum_i p_i=1\}\) and \(\norm{x}=\sum_i|x_i|\). The \(d\) classes are the vertices \(e_i\) of a simplex of affine dimension \(d-1\). In round \(t\) the forecaster uses past announcements and outcomes and an independent private tape to announce a finitely supported law \(\mu_t\) on \(\Delta_d\). An adaptive adversary sees \(\mu_t\) and returns \(y_t\in\Delta_d\). The vertex game restricts \(y_t\) to a vertex. An oblivious law draws all outcomes before play, independently of the tape. The forecaster may know the law and horizon. It sees \(y_t\) only after announcing \(\mu_t\).
+
+For each distinct forecast \(p\), its bin receives weight \(w_{tp}=\mu_t(\{p\})\) at round \(t\). Write \(W_p=\sum_t w_{tp}\) and \(\nu_p=W_p^{-1}\sum_t w_{tp}y_t\) for \(W_p>0\). The total distributional \(\ell_1\) calibration error is
+\begin{equation}\label{eq:cal}
+ \copymath{Cal_T = sum_{p: W_p>0} ||sum_{t=1}^T w_{tp}(y_t-p)||_1}{\Cal_T=\sum_{p:W_p>0}\left\lVert\sum_{t=1}^T w_{tp}(y_t-p)\right\rVert_1}
+       \copymath{ = sum_{p: W_p>0} W_p ||nu_p-p||_1}{=\sum_{p:W_p>0}W_p\norm{\nu_p-p}}.
+\end{equation}
+The sums over bins are finite. In the sampled game each realized forecast \(P_t\) contributes unit weight to its own bin, so \(w_{tp}=\ind\{P_t=p\}\).
+
+Let \(V_T(d)\) be the infimum over forecasters of the worst transcript score against adaptive simplex adversaries. Taking worst-case expected score over oblivious laws instead gives \(V_T^{\rm obl}(d)\le V_T(d)\). Define
+\[
+ T^*(d,\eps)=\min\{T_0\in\mathbb N: V_T(d)\le\eps T\text{ for every integer }T\ge T_0\}.
+\]
+
+\begin{theorem}[Oblivious vertex lower bound]\label{thm:main}
+Let \(0<\eps\le 1/8\) and let \(d\) be an integer with \(d\ge\eps^{-7/3}\). For each integer \(1\le T\le d^{1/(56\eps)}\), there is a single law on \([d]^T\) such that, for every randomized distributional forecaster, the corresponding vertex outcomes satisfy
+\[
+                          \E[\Cal_T]\ \ge\ 2\eps T .
+\]
+The expectation is over this law and the forecaster's independent coins. The same law gives this bound for sampled forecasts in expectation. All the laws can be taken as prefixes of one experiment.
+\end{theorem}
+
+\begin{corollary}[Round complexity]\label{cor:horizon}
+There is an absolute \(C\) such that for all \(0<\eps\le 1/8\) and integers \(d\ge\eps^{-7/3}\),
+\[
+ \copymath{d^(1/(56 epsilon)) < T*(d,epsilon) <= ceil(d^(C/epsilon))}{d^{1/(56\eps)}<T^*(d,\eps)\le\left\lceil d^{C/\eps}\right\rceil},
+ \qquad
+ \copymath{log T*(d,epsilon) = Theta((log d)/epsilon)}{\log T^*(d,\eps)=\Theta\!\left(\frac{\log d}{\eps}\right)}.
+\]
+\end{corollary}
+
+\section{Testing two times from one bin}\label{sec:test}
+
+For a vector \(q\in\Delta_d\) and \(A\subseteq[d]\), write \(q(A)=\sum_{i\in A}q_i\).
+Let \(\mathcal H_t\) be the information generated by the past and the forecaster's independent tape, so \(\mu_t\) is \(\mathcal H_t\)-measurable. The test \(A_t\) can depend on hidden randomness in the outcome law.
+
+\begin{lemma}\label{lem:test}
+Suppose that for some \(a,b\ge0\) the random sets \(A_t\subseteq[d]\) satisfy, almost surely,
+\[
+ y_s(A_t)\ge a\quad(1\le t\le s\le T),\qquad
+ \Pr(i\in A_t\mid\mathcal H_t)\le b\quad(t\in[T],\ i\in[d]).
+\]
+Then \(\E[\Cal_T]\ge(a-2b)T\).
+\end{lemma}
+
+\begin{proof}
+Fix a transcript and the test sets. For any \(A\), the positive part of \(\nu_p-p\) has total mass \(\norm{\nu_p-p}/2\), hence \(\norm{\nu_p-p}\ge 2(\nu_p(A)-p(A))\). Test this inequality with \(A_t\), multiply by \(w_{tp}\), and sum over \(t\). The left side becomes the contribution of bin \(p\) in~\eqref{eq:cal}.
+
+To evaluate the empirical side, draw two times independently with probabilities \(w_{tp}/W_p\) in this fixed bin. By symmetry the second is at least the first with probability at least \(1/2\). On that event the second outcome gives the first time's set mass at least \(a\). In unnormalized weights this reads
+\begin{align}
+ \sum_t w_{tp}\nu_p(A_t)
+ &=\frac{1}{W_p}\sum_{t,s}w_{tp}w_{sp}\,y_s(A_t) \notag\\
+ &\ge \frac{a}{W_p}\sum_{t\le s}w_{tp}w_{sp}
+ =\copymath{(a/(2 W_p)) (W_p^2 + sum_t w_{tp}^2)}{\frac{a}{2W_p}\left(W_p^2+\sum_t w_{tp}^2\right)}
+ \ge \frac{aW_p}{2}. \label{eq:pair}
+\end{align}
+Ties account for the squared weights. They supply the entire estimate when a bin appears only once. This calculation holds pathwise, including when later weights and \(W_p\) depend on earlier outcomes.
+
+For the forecast side, first sum over bins. The mean vector \(m_t=\sum_p w_{tp}p\) is known at the announcement, so
+\[
+ \E[m_t(A_t)\mid\mathcal H_t]
+ =\sum_{i=1}^d m_t(i)\Pr(i\in A_t\mid\mathcal H_t)\le b .
+\]
+Now sum~\eqref{eq:pair} over \(p\), use \(\sum_p W_p=T\), and take expectations in the tested inequality. The resulting bound is \(2(aT/2-bT)\).
+\end{proof}
+
+\section{An oblivious law from a colored tree}\label{sec:tree}
+
+Choose integers \(R\ge1\), \(B\ge2\), \(M\ge1\) such that \(RBM\le d\).
+Label \(RBM\) coordinates by triples \((r,j,c)\in[R]\times[B]\times[M]\). The other coordinates receive zero outcome mass. In the full ordered \(B\)-ary tree of depth \(R\), identify a node with its string of child indices. Use \(k_{\le r}\) for a length-\(r\) prefix and \(k_{<r}\) for its parent (the root is the empty string). Draw \(C_u\) independently and uniformly from \([M]\) for every nonroot node \(u\). Visit the leaves in lexicographic order. For leaf \(k=k(t)=(k_1,\ldots,k_R)\) let
+\begin{equation}\label{eq:path}
+ \copymath{y_t = (1/R) sum_{r=1}^R e_{(r,k_r,C_{k_{<=r}})}}{y_t=\frac{1}{R}\sum_{r=1}^R e_{(r,k_r,C_{k_{\le r}})}} .
+\end{equation}
+This first defines a law on simplex outcomes. To obtain the law on class labels in Theorem~\ref{thm:main}, also draw independent uniform levels \(L_t\in[R]\), independently of the colors, all before play. Output the vertex
+\begin{equation}\label{eq:law}
+ \copymath{X_t = e_{(L_t,k_{L_t},C_{k_{<=L_t}})}}{X_t=e_{(L_t,k_{L_t},C_{k_{\le L_t}})}} ,\qquad 1\le t\le T\le B^R .
+\end{equation}
+Thus conditional on the tree, \(X_t\) are independent with means \(y_t\). Reusing the coordinate block \((r,j,\cdot)\) under every parent lets \(RBM\) coordinates encode a walk lasting \(B^R\) rounds.
+
+For the moment let the forecaster observe the full vector \(y_t\) after each prediction. The test \(A_t\) collects the colored roots of the sibling subtrees to the right of the current path, together with the current leaf.
+\begin{equation}\label{eq:witness}
+ \copymath{A_t = {(r,j,C_{(k_{<r},j)}) : 1<=r<=R, k_r<j<=B} union {(R,k_R,C_k)}}{A_t=\bigl\{(r,j,C_{(k_{<r},j)}):1\le r\le R,\ k_r<j\le B\bigr\}
+       \ \cup\ \bigl\{(R,k_R,C_k)\bigr\}}.
+\end{equation}
+
+\paragraph{A four-leaf example.}
+Take \(B=R=2\) and visit \(11,12,21,22\). At the second round the test selects the two boxed nodes.
+\begin{center}
+\begin{minipage}[c]{.38\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(150,63)
+\put(74,59){\circle*{3}}
+\put(72,57){\line(-2,-1){29}}\put(76,57){\line(2,-1){29}}
+\put(41,37){\makebox(0,0){\(1\)}}\put(107,37){\makebox(0,0){\fbox{\(2\)}}}
+\put(39,31){\line(-1,-1){14}}\put(43,31){\line(1,-1){14}}
+\put(103,28){\line(-1,-1){12}}\put(111,28){\line(1,-1){12}}
+\put(23,9){\makebox(0,0){\(11\)}}\put(59,9){\makebox(0,0){\fbox{\(12\)}}}
+\put(89,9){\makebox(0,0){\(21\)}}\put(125,9){\makebox(0,0){\(22\)}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.59\linewidth}\small
+Leaf \(11\) has exposed the colors of nodes \(1\) and \(11\). Leaf \(12\) puts half its mass on node \(12\). Both later leaves put half their mass on node \(2\). Each boxed node still has a uniform color given the first outcome.
+\end{minipage}
+\end{center}
+The forecaster knows the two coordinate blocks where the test will look. In each block it still has to guess a color. If it were handed \(y_t\) before predicting, it could read the color at \(12\) directly. In the simplex game announcing the point mass at \(y_t\) with that information would in fact give zero residual on every round. Peng gives the forecaster precisely such advance knowledge of the \emph{distribution} in his vertex lower-bound experiment. The sampled vertex there is still hidden until after prediction~\cite[\S4, p.~14]{peng}.
+
+\begin{proposition}[Tree bound]\label{prop:tree}
+For all the integer parameters above and every prefix \(1\le T\le B^R\), the simplex law~\eqref{eq:path} and the vertex law~\eqref{eq:law} each force
+\(\E[\Cal_T]\ge (1/R-2/M)T\) for every distributional forecaster.
+\end{proposition}
+
+\begin{proof}
+For \(s=t\), the leaf coordinate gives \(y_t(A_t)\ge1/R\). For \(s>t\), take the first depth \(r\) where \(k(s)\) differs from \(k(t)\). Lexicographic order gives \(k_r(s)>k_r(t)\), so the prefix of \(k(s)\) of length \(r\) is one of the chosen right siblings. Its coordinate contributes \(1/R\) to \(y_s(A_t)\).
+
+Every earlier leaf misses the current leaf and all the selected right sibling subtrees. The past observations only depend on colors outside the selected nodes. Conditioning on those observations and the independent tape thus leaves each selected color uniform. For fixed \((r,j)\), the test uses at most one node. At depth \(R\) the extra leaf has digit \(k_R\), whereas the right siblings have larger digits. A given coordinate consequently has conditional inclusion probability at most \(1/M\), even if its color value has occurred at a different node. Lemma~\ref{lem:test} gives the assertion for the simplex law with \(a=1/R,\ b=1/M\).
+
+A sampled vertex can miss \(A_t\) on a particular draw, so we transfer the bound by convexity. Fix a vertex forecaster \(F\) and its tape. On a simplex history \(y_{<t}\), form the finite mixture
+\[
+ \bar\mu_t=\E_{X_{<t}\,\sim\,\prod_{s<t}y_s}[F_t(X_{<t})].
+\]
+Here \(F_t\) replays its own earlier announcements on each simulated history. There are at most \(d^{t-1}\) histories, so the mixture has finite support and uses only available information. Fix the full tree. For every \(p\), conditional independence of \(X_t\) and \(X_{<t}\) gives
+\[
+ \sum_t \bar\mu_t(\{p\})(y_t-p)
+ =\E\!\left[\sum_t F_t(X_{<t})(\{p\})(X_t-p)\,\middle|\,\text{tree}\right].
+\]
+Take norms and sum over the finite union of bins possible on these histories. Convexity gives \(\Cal_T(\bar\mu,y)\le\E[\Cal_T(F,X)\mid\text{tree}]\). Average over the tree and then the tape. For a sampled forecaster the fixed tape also determines its sampled point on each vertex history, whose point mass has exactly its realized score.
+\end{proof}
+
+\clearpage
+\section{Constants, comparison and the remaining regime}\label{sec:constants}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:horizon}]
+Set
+\[
+ \copymath{R = floor(1/(4 epsilon))}{R=\left\lfloor\frac{1}{4\eps}\right\rfloor},\qquad M=4R,\qquad
+ \copymath{B = floor(d/(4 R^2))}{B=\left\lfloor\frac{d}{4R^2}\right\rfloor} .
+\]
+Since \(1/(4\eps)\ge2\), we have \(1/(8\eps)\le R\le1/(4\eps)\).
+The choice of \(B\) gives \(RBM\le d\). The dimension assumption implies \(\eps^2\ge d^{-6/7}\), so
+\[
+ \frac{d}{4R^2}\ge 4d\eps^2\ge4d^{1/7}.
+\]
+Taking the floor preserves at least half of a number at least two. Consequently \(B\ge2d^{1/7}\ge2\), and
+\[
+ B^R\ge d^{R/7}\ge d^{1/(56\eps)},\qquad
+ \frac1R-\frac2M=\frac{1}{2R}\ge2\eps .
+\]
+Proposition~\ref{prop:tree} applies to every integer in the asserted interval. As \(2\eps>\eps\), even the worst-case expected guarantee fails at every such horizon. Thus \(V_T^{\rm obl}(d)\ge2\eps T\) there, and the first possible threshold is at least \(\lfloor d^{1/(56\eps)}\rfloor+1>d^{1/(56\eps)}\).
+
+For the other direction, Fishelson and Mohri's proof of Theorem~1.2 gives the sufficient horizon \(\exp(18\gamma(Y,L)/\eps)\), where \(\gamma\) is their geometric coefficient for forecast set \(Y\) and norm ball \(L\). Lemma~3.3 gives \(T\ge d^{C/\eps}\) for \(Y=\Delta_d\), \(L=B_1^d\), \(d\ge2\), with an absolute \(C\)~\cite[pp.~11, 14]{fm}. The factor \(18\) multiplies \(\gamma\) before the \(O(\log d)\) estimate. Taking natural logarithms, the ceiling costs at most \(\log 2\), which is absorbed uniformly on the stated range.
+\end{proof}
+
+\paragraph{Relation to earlier lower bounds.}
+Peng's Algorithm~2 uses \(K=d/R^2\) children and \(K^{R-1}\) rounds. The induction in Lemma~4.2 yields root error \(R^{-6R}\) per round, giving \(R\) of order \(\log(1/\eps)/\log\log(1/\eps)\) at small \(\eps\)~\cite[pp.~14--15, 21]{peng}. Our construction retains the ordered traversal and the colored prefixes. A fresh leaf covers the diagonal in~\eqref{eq:pair}, and the first differing digit covers every later leaf at once. This gives error \(1/(2R)\) with \(4R\) colors in the ordinary information order.
+
+A second line of work uses best responses to calibrated forecasts to control swap regret. Fishelson, Golowich, Mohri and Schneider transfer the extensive-form swap lower bound of Daskalakis et al.\ to simplex calibration and obtain a log-horizon lower bound of order \(\min\{d^{1/14},\eps^{-1/6}\}\)~\cite[Theorem~4.3]{fgms}. The two powers appear in the original swap theorem and in its expanded version~\cite[Theorem~4.1]{ddfg}, \cite[Theorem~5.6]{expanded}. For example, at \(d=k^3,\ \eps=1/k,\ k\ge8\), this minimum is \(k^{1/6}\). Peng's choice gives log horizon of order \((\log k)^2/\log\log k\), which is \(o(k^{1/6})\) as \(k\to\infty\). The new log-horizon lower bound on this family is \(3k\log k/56\).
+
+\paragraph{Open question.}
+For \(0<\eps\le1/8\) and \(2\le d<\eps^{-7/3}\), what is the sharp joint dependence of \(T^*(d,\eps)\) on \(d\) and \(\eps\)? The tree estimate still applies whenever \(RBM\le d\), but \(R\) of order \(1/\eps\) and \(M=4R\) already spend order \(1/\eps^2\) coordinates per child. The step \(B\ge d^{1/7}\) uses the high-dimensional hypothesis. The threshold in the corollary is a sufficient condition for matching the harmonic rate. Locating the transition to the low-dimensional rates remains open. For \(d=1\) the simplex is a singleton and the error is identically zero.
+
+\paragraph{Provenance.}
+AI agents found the proof. Another AI agent in the same research program checked it. No person has reviewed the work.
+
+\clearpage
+\appendix
+\section{Exact checks on two small trees}\label{app:checks}
+
+\begingroup\small
+\paragraph{What a test set sees.}
+Set \(B=R=2\), \(M=3\). Over all \(3^6=729\) assignments to the six nonroot nodes, the first column of values below minimizes \(y_s(A_t)\) over assignments and \(t\le s\). The second maximizes \(\Pr(i\in A_t\mid y_{<t})\) over times, positive-probability histories and coordinates. The histories reveal the complete earlier paths. The last row adds the first leaf's depth-one coordinate on rounds \(t\ge2\).
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Test set & Minimum covered mass & Maximum inclusion probability\\
+\midrule
+Right siblings and current leaf & \(1/2\) & \(1/3\)\\
+Omit the current leaf            & \(0\)   & \(1/3\)\\
+Also include a past coordinate   & \(1/2\) & \(1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+One enumeration counts the assignments with each observed history. A second identifies nodes by their binary heap indices. A shared node forces coverage. In this instance an unselected path node can be colored to avoid the selected colors in its block. For inclusion, a known selected node has some coordinate of conditional probability one. Otherwise \(n\) selected nodes in a block hit a fixed color with probability \(1-(1-1/M)^n\). The two computations agree on all six extrema. Removing the leaf loses the diagonal, while reusing a known coordinate loses secrecy.
+
+\paragraph{Scores under vertex sampling.}
+Take \(B=R=2\), \(M=8\), \(d=32\). On each of the four leaves draw one level uniformly as in~\eqref{eq:law}. The entries below are exact expected \emph{total} distributional scores on prefixes of this one experiment. Proposition~\ref{prop:tree} gives \(T/4\) on this instance.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Forecaster & \(T=1\) & \(T=2\) & \(T=3\) & \(T=4\)\\
+\midrule
+Harmonic & \(31/16\) & \(55/16\) & \(1385/256\) & \(971213/135424\)\\
+Peng     & \(31/16\) & \(121/32\) & \(2811/512\) & \(457/64\)\\
+TreeCal  & \(31/16\) & \(459/128\) & \(1381/256\) & \(1817/256\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Harmonic starts at the uniform vector and uses the odd-denominator smoothing and replay weights of Algorithm~1~\cite[p.~10]{fm}. Peng's Algorithm~1 uses tuning accuracy \(1/2\) and its distribution over levels in equation~(4). Its shortest block, \(32^3/(1/2)^6\), exceeds four, so every level still reports the uniform vector~\cite[p.~8]{peng}. TreeCal uses branching two, depth two, planned horizon four, and a uniform vector at each first child. It assigns half the mass to each active level~\cite[Algorithm~1, p.~16]{fgms}. These choices specify the algorithms even on their first round.
+
+One program enumerates trees modulo permutations of colors within each depth-and-digit block. For each bottom digit, its colors under the two parents coincide with probability \(1/8\), independently for the two digits. These two equality tests give four cases and each has \(2^4\) equiprobable level choices. All three algorithms commute with these color permutations. A second program branches on observable histories. Upon first seeing a node, each previously seen color in its block has probability \(1/8\), and the remaining mass belongs to previously unseen colors. It merges identical forecasts using primitive integer count vectors. Both programs sum to probability one and agree on every rational score. The computations check the finite instances. The uniform bounds for arbitrary forecasters follow from Lemma~\ref{lem:test} and Proposition~\ref{prop:tree}.
+
+\paragraph{Reproduction.}
+From the folder containing \texttt{artifacts/}, run the following with Python~3. The runner passes \texttt{input.json} to the two witness programs (\texttt{witness.py}, \texttt{symbolic.py}) and two score programs (\texttt{orbits.py}, \texttt{histories.py}), reads their fenced pages and compares their outputs to the two certificates.
+\begin{verbatim}
+python3 - artifacts/verify.py.md <<PY
+from pathlib import Path
+import sys
+page = Path(sys.argv[1]).read_text().splitlines()
+exec("\n".join(page[1:-1]))
+PY
+\end{verbatim}
+\endgroup
+
+\clearpage
+\section{Equivalence of distributional values}\label{app:models}
+
+For integers \(d\ge2,T\ge1\), the distributional minimax values agree for vertex or simplex outcomes and for oblivious or adaptive adversaries. In particular the worst-transcript value \(V_T(d)\) equals the infimum, over randomized forecasters, of the supremum expected score against oblivious vertex laws. For a fixed forecaster the latter supremum over laws equals the supremum of its expected score over fixed vertex sequences, by averaging.
+
+Indeed, take a randomized vertex strategy with expected score at most \(v\) on every fixed vertex sequence. Choose a fixed finite \(\delta\)-net of the simplex in \(\ell_1\). Simulate the strategy internally and round each announced point to a nearest grid point, retaining the original strategy's state in the simulation. Moving a forecast by at most \(\delta\) increases the sum of residual norms by at most its weight times \(\delta\), and merging bins can only decrease that sum. The total cost is at most \(\delta T\). At each fixed history average the rounded announcements over the independent tapes. The common grid keeps this a finite distribution. On a fixed vertex sequence convexity of~\eqref{eq:cal} then bounds the deterministic strategy's score by \(v+\delta T\).
+
+The product simulation in Proposition~\ref{prop:tree} extends this deterministic guarantee to each fixed simplex sequence. Since it holds for every sequence, it holds on every transcript against an adaptive simplex adversary. Taking the infimum over starting strategies and letting \(\delta\) tend to zero gives this strongest game value at most the oblivious vertex value. Restricting the adversary to fixed vertex sequences gives the reverse inequality for all four games.
+
+\begingroup\raggedright
+\bibliographystyle{plain}
+\bibliography{refs}
+\endgroup
+\end{document}
